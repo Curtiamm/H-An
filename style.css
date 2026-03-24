@@ -1,0 +1,705 @@
+:root {
+    --primary-color: #ff758c;   /* Hồng rực rỡ */
+    --secondary-color: #ffb3c6; /* Hồng phấn sáng */
+    --accent-color: #ff0f7b;    /* Điểm nhấn hồng đậm */
+    --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    --text-color: #333;
+    --glass-bg: rgba(255, 255, 255, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --glass-shadow: rgba(255, 117, 140, 0.2);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    color: var(--text-color);
+    background: var(--bg-gradient); /* Luôn dùng nền hồng rực rỡ từ đầu */
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* NGĂN CHẶN CUỘN MÀN HÌNH MỌI TRƯỜNG HỢP */
+}
+
+/* Các hạt bóng bóng bay bay mờ ảo làm bg - tạo từ CSS */
+body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,0.7) 1px, transparent 1px),
+        radial-gradient(circle at 80% 40%, rgba(255,255,255,0.5) 2px, transparent 2px),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,0.8) 1px, transparent 1px);
+    background-size: 150px 150px;
+    z-index: -1;
+    animation: floatingBubbles 20s linear infinite alternate;
+}
+
+@keyframes floatingBubbles {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50px); }
+}
+
+/* --- QUẢN LÝ CÁC MÀN HÌNH --- */
+.screen {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease, visibility 1.5s;
+    z-index: 10;
+    padding: 10px 0;
+    overflow: hidden;
+}
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 20;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- MÀN 0: COUNTDOWN & AGE COUNTER --- */
+#countdownScreen {
+    text-align: center;
+}
+
+#countdownTitle {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent-color);
+    margin-bottom: 20px;
+    font-weight: 800;
+}
+
+.timer-display {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.time-box {
+    background: rgba(255, 255, 255, 0.8);
+    border: 2px solid white;
+    box-shadow: 0 4px 15px var(--glass-shadow);
+    border-radius: 15px;
+    padding: 15px 10px;
+    min-width: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.time-box span:first-child {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent-color);
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.time-box span:last-child {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+}
+
+.age-greeting {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.5rem;
+    color: var(--accent-color);
+    margin-bottom: 30px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.age-highlight {
+    font-size: 4rem;
+    color: #ff0f7b;
+    display: inline-block;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* --- MÀN 1: KỂ CHUYỆN --- */
+#storyScreen {
+    text-align: center;
+    padding: 20px;
+    background: transparent; /* Xóa nền đen */
+}
+
+.story-content {
+    max-width: 600px;
+    width: 90%;
+    min-height: 200px; 
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.story-line {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.4rem;
+    color: var(--accent-color);
+    text-shadow: 1px 1px 4px rgba(255, 255, 255, 0.9);
+    margin-bottom: 15px;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    animation: fadeInUpStory 1.2s forwards;
+}
+
+@keyframes fadeInUpStory {
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* --- COMPONENT CHUNG --- */
+.glass-container {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 30px;
+    padding: 15px 20px;
+    width: 90%;
+    max-width: 450px;
+    max-height: calc(100vh - 110px); /* Không bao giờ trồi ra khỏi màn hình */
+    overflow-y: auto; /* Cuộn chữ bên trong nếu nội dung quá dài */
+    text-align: center;
+    box-shadow: 0 8px 32px 0 var(--glass-shadow);
+    position: relative;
+    z-index: 10; /* Đảm bảo nằm đè lên hoa */
+    margin-bottom: 70px; /* Chừa chỗ cho các nút phía dưới */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Ẩn bớt thanh cuộn bên trong glass container để đẹp hơn */
+.glass-container::-webkit-scrollbar {
+    width: 4px;
+}
+.glass-container::-webkit-scrollbar-thumb {
+    background: rgba(255,117,140,0.4);
+    border-radius: 10px;
+}
+
+header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3rem;
+    color: var(--accent-color);
+    margin-bottom: 5px;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.garden-hint {
+    font-size: 0.9rem;
+    color: var(--accent-color);
+    margin-bottom: 25px;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.message-box {
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 20px;
+    padding: 30px 20px;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255,255,255,0.8);
+    transition: all 0.3s ease;
+}
+
+/* --- PHOTO GACHA STYLES --- */
+.photo-container {
+    background: white;
+    padding: 8px 8px 20px 8px; /* Polaroid style bottom padding */
+    border-radius: 5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    margin: 5px 0;
+    transform: rotate(calc(var(--rotation, 0) * 1deg)); /* Random rotation */
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    height: 35vh; /* Chiều cao tự co giãn dựa trên độ cao màn hình! */
+    max-height: 280px; /* Không quá to vượt ngưỡng */
+    min-height: 180px; /* Không quá nhỏ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.photo-container img {
+    height: 100%;
+    width: auto;
+    aspect-ratio: 3 / 4; /* Luôn giữ nguyên tỷ lệ, không làm giật nút */
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+}
+
+.message-box p {
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    align-items: center; 
+    height: 60px; 
+}
+
+/* --- BUTTONS --- */
+.btn {
+    padding: 12px 30px;
+    font-size: 1.2rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+.btn-pulse {
+    background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+    border: 2px solid white;
+    color: white;
+    animation: pulseBorder 2s infinite;
+}
+
+@keyframes pulseBorder {
+    0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+    70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+.btn-yes {
+    background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+    color: white;
+    box-shadow: 0 5px 15px rgba(255, 117, 140, 0.4);
+    min-width: 140px; /* Đảm bảo nút không bị thóp lại quá khi text ngắn */
+}
+
+.btn-yes:hover, .btn-charge:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(255, 117, 140, 0.6);
+}
+
+.btn-no {
+    background: #f1f2f6;
+    color: #57606f;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    z-index: 100;
+}
+
+.btn-charge {
+    background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    color: #d63031;
+    font-size: 1.3rem;
+    padding: 15px 40px;
+    box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hiệu ứng lướt sáng trên nút sạc */
+.btn-charge::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 20%;
+    height: 200%;
+    background: rgba(255,255,255,0.4);
+    transform: rotate(30deg);
+    transition: all 0.5s ease;
+}
+
+.btn-charge:hover::after {
+    left: 120%;
+}
+
+.btn-garden {
+    background: linear-gradient(135deg, #a8edbd 0%, #60d394 100%);
+    color: #1a5c36;
+    font-size: 1rem;
+    padding: 12px 28px;
+    margin-top: 16px;
+    box-shadow: 0 5px 15px rgba(96, 211, 148, 0.4);
+    display: block;
+    width: 100%;
+}
+
+.btn-garden:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 20px rgba(96, 211, 148, 0.6);
+}
+
+.energy-actions {
+    position: absolute; /* GHIM CHẶT XUỐNG ĐÁY MÀN HÌNH */
+    bottom: 25px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row; /* Hàng ngang cho laptop, tự co cho điện thoại */
+    justify-content: center;
+    flex-wrap: nowrap; /* Không cho rớt dòng */
+    gap: 10px; /* Thu hẹp khoảng cách */
+    z-index: 30; /* Đảm bảo nút luôn bấm được và không bị che */
+    padding: 0 10px;
+}
+
+/* Thu nhỏ nhẹ margin của nút garden nếu ngang hàng */
+.btn-garden {
+    margin-top: 0 !important;
+}
+
+.btn-charge, .btn-garden {
+    flex: 1; /* Kích thước bằng nhau hoàn toàn */
+    max-width: 170px; /* Không quá to */
+    font-size: clamp(0.75rem, 3.5vw, 0.95rem); /* Chữ gọn gàng hơn */
+    padding: 10px 10px;
+    height: 48px; /* Chiều cao cố định */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+}
+
+/* --- MÀN 4: VƯỜN HOA --- */
+#gardenScreen {
+    background: linear-gradient(180deg, #c9eaff 0%, #e8f8ff 55%, #b5e8a0 55%, #7ec87a 100%);
+    overflow: hidden;
+}
+
+.garden-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 30px 20px 0;
+    gap: 8px;
+}
+
+.garden-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3rem;
+    color: #2d6a4f;
+    text-shadow: 2px 2px 6px rgba(255,255,255,0.8);
+    margin-bottom: 4px;
+}
+
+.garden-subtitle {
+    font-size: 1.1rem;
+    color: #3d8b5e;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+#gardenGround {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.flower-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(10px, 4vw, 30px);
+    padding: 0 10px;
+    width: 100%;
+}
+
+.flower {
+    font-size: clamp(48px, 12vw, 72px);
+    cursor: pointer;
+    transform: scale(0);
+    opacity: 0;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.2));
+    line-height: 1;
+    user-select: none;
+    display: inline-block;
+}
+
+.flower.bloomed {
+    animation:
+        bloom 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.4) forwards,
+        flowerSway3d 3.5s ease-in-out infinite 0.7s;
+}
+
+.flower:hover {
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.3)) brightness(1.1);
+}
+
+.flower.clicked {
+    animation:
+        flowerPop 0.4s ease forwards,
+        flowerSway3d 3.5s ease-in-out infinite 0.4s;
+}
+
+@keyframes bloom {
+    0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
+    60%  { transform: scale(1.15) rotate(5deg); opacity: 1; }
+    80%  { transform: scale(0.95) rotate(-2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg);   opacity: 1; }
+}
+
+@keyframes flowerSway3d {
+    0%, 100% { transform: perspective(120px) rotateY(-12deg) rotateX(6deg) scale(1); }
+    25%      { transform: perspective(120px) rotateY(8deg)  rotateX(-4deg) scale(1.04); }
+    50%      { transform: perspective(120px) rotateY(14deg)  rotateX(5deg) scale(1.02); }
+    75%      { transform: perspective(120px) rotateY(-6deg) rotateX(-3deg) scale(1.05); }
+}
+
+@keyframes flowerPop {
+    0%   { transform: perspective(120px) scale(1); }
+    40%  { transform: perspective(120px) scale(1.35) rotateY(20deg); }
+    100% { transform: perspective(120px) scale(1) rotateY(0deg); }
+}
+
+.grass-strip {
+    width: 100%;
+    height: 18px;
+    background: repeating-linear-gradient(
+        90deg,
+        #5cb85c 0px, #5cb85c 8px,
+        #4cae4c 8px, #4cae4c 16px
+    );
+    margin-top: 4px;
+    border-radius: 0 0 4px 4px;
+}
+
+/* --- GROWING GACHA PLANTS (mọc từ dưới lên trên màn Energy Station) --- */
+#energyScreen {
+    overflow: hidden; /* Ngăn scroll màn hình do hoa mọc ngang dọc */
+}
+
+.gacha-plant {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    z-index: 20; /* Mọc đè lên cái khung gacha */
+    transform-origin: bottom center;
+    animation: gentleSway 4s ease-in-out infinite alternate;
+}
+
+@keyframes gentleSway {
+    0% { transform: rotate(-4deg) scale(var(--plant-scale, 1)); }
+    100% { transform: rotate(4deg) scale(var(--plant-scale, 1)); }
+}
+
+.stem-svg {
+    overflow: visible;
+}
+
+.stem-svg path.stem-path {
+    stroke-dasharray: 150;
+    stroke-dashoffset: 150;
+    animation: stemGrowSvg 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.plant-leaf {
+    opacity: 0;
+    transform: scale(0);
+    transform-origin: center;
+    animation: leafGrow 0.5s ease forwards 0.6s;
+}
+
+@keyframes stemGrowSvg {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes leafGrow {
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* --- MÀN 5: KẾT THÚC --- */
+#endScreen {
+    text-align: center;
+    background: transparent;
+}
+
+/* Hiệu ứng tưới cây */
+.water-bounce {
+    animation: waterBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes waterBounce {
+    0%, 100% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.1) translateY(-15px); }
+}
+
+/* Đạo cụ Xô tưới nước */
+#wateringCan {
+    position: absolute;
+    top: 15%;
+    left: -10%; /* Bắt đầu từ ngoài mép trái */
+    transform: rotate(-20deg);
+    font-size: 80px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 10px 15px rgba(0,0,0,0.3));
+}
+
+#wateringCan.pouring {
+    animation: wateringMove 3s linear forwards;
+}
+
+@keyframes wateringMove {
+    0% { left: -10%; opacity: 0; transform: rotate(-20deg); }
+    10% { opacity: 1; transform: rotate(-45deg); }
+    90% { opacity: 1; transform: rotate(-45deg); }
+    100% { left: 110%; opacity: 0; transform: rotate(-20deg); }
+}
+
+/* Hiệu ứng hoa no nước xanh tốt */
+.gacha-plant.watered .stem-path,
+.gacha-plant.watered .plant-leaf {
+    filter: saturate(1.8) brightness(1.1);
+    transition: filter 1s ease;
+}
+
+/* Giọt nước đọng trên lá */
+.water-drop {
+    position: absolute;
+    font-size: clamp(10px, 2vw, 16px);
+    opacity: 0.9;
+    z-index: 25;
+    animation: dropAppear 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.4) forwards;
+}
+@keyframes dropAppear {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 0.9; }
+}
+
+.plant-emoji {
+    font-size: clamp(28px, 8vw, 42px);
+    opacity: 0;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    display: inline-block;
+    transform-origin: bottom center;
+    animation:
+        flowerHeadBloom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.4) 0.45s forwards,
+        flowerNod 3s ease-in-out infinite 1s;
+}
+
+@keyframes flowerNod {
+    0%, 100% { transform: scale(1) rotate(-8deg); }
+    50% { transform: scale(1) rotate(8deg); }
+}
+
+@keyframes flowerHeadBloom {
+    0%   { opacity: 0; transform: scale(0) rotate(-20deg); }
+    70%  { opacity: 1; transform: scale(1.2) rotate(5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Animate garden button khi mở khoá */
+.btn-garden-unlock {
+    animation: gardenUnlock 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+}
+
+@keyframes gardenUnlock {
+    0%   { transform: scale(0.5); opacity: 0; }
+    60%  { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1);   opacity: 1; }
+}
+.flower-message {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 20px 28px;
+    max-width: 340px;
+    width: 88%;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+    animation: fadeInUp 0.4s ease forwards;
+    margin-top: 24px;
+}
+
+.flower-message p {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Nút bấm Bí mật vào Vườn Hoa (Phase 2 Shortcut) */
+.secret-key {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(255, 117, 140, 0.3);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.secret-key:hover {
+    transform: scale(1.15) rotate(15deg);
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 6px 20px rgba(255, 117, 140, 0.5);
+}

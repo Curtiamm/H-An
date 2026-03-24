@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Món Quà Bí Mật 🎁</title>
+    <link rel="stylesheet" href="style.css?v=11">
+    <!-- Font chữ đẹp từ Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Thư viện bắn pháo hoa -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <!-- THẺ NGHE NHẠC (Sử dụng HTML5 Audio) -->
+    <!-- Bạn cần tải bài hát nhạc (ví dụ: noinaycoanh.mp3) vào cùng thư mục với file này -->
+    <audio id="bgMusic" src="noinaycoanh.mp3" preload="auto" loop></audio>
+
+    <!-- MÀN 0: ĐẾM NGƯỢC (COUNTDOWN) -->
+    <div id="countdownScreen" class="screen active">
+        <!-- Nút truy cập nhanh Vườn hoa bí mật (Chỉ hiện khi đã phá đảo Phase 1) -->
+        <button id="btnSecretGarden" class="secret-key hidden" title="Vào thẳng vườn hoa">🗝️</button>
+
+        <div class="glass-container countdown-container">
+            <h1 id="countdownTitle">Sắp đến giờ khắc quan trọng...</h1>
+            <div id="countdownTimer" class="timer-display">
+                <div class="time-box"><span id="days">00</span><span>Ngày</span></div>
+                <div class="time-box"><span id="hours">00</span><span>Giờ</span></div>
+                <div class="time-box"><span id="minutes">00</span><span>Phút</span></div>
+                <div class="time-box"><span id="seconds">00</span><span>Giây</span></div>
+            </div>
+            <div id="ageCounter" class="hidden">
+                <h2 class="age-greeting">Chúc mừng sinh nhật tuổi <span id="ageNumber" class="age-highlight">0</span>! 🎂</h2>
+            </div>
+            <button id="btnEnterProject" class="btn btn-pulse hidden">Khám phá món quà 💖</button>
+        </div>
+    </div>
+
+    <!-- MÀN 1: KỂ CHUYỆN (STORY) -->
+    <div id="storyScreen" class="screen hidden">
+        <button id="btnStartStory" class="btn btn-pulse hidden">Chạm vào đây để mở thế giới của anh 💖</button>
+        <div id="storyContent" class="story-content hidden">
+            <!-- Noi dung ke chuyen se duoc tao bang JS -->
+        </div>
+        <button id="btnNextToConfess" class="btn btn-pulse hidden">Tiếp tục nào...</button>
+    </div>
+
+    <!-- MÀN 2: TỎ TÌNH TRỐN TÌM (CONFESSION) -->
+    <div id="confessionScreen" class="screen hidden">
+        <div class="glass-container">
+            <header>
+                <h1>Gửi cô bé bên Hàn...</h1>
+            </header>
+            
+            <div class="message-box">
+                <p id="confessionText">Em làm người yêu anh nhé? Chịu thì chịu không chịu thì thả tim! ❤️</p>
+            </div>
+
+            <div class="action-buttons">
+                <button id="btnYes" class="btn btn-yes">Cóooooo 💕</button>
+                <button id="btnNo" class="btn btn-no">Chê 🙄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN 3: TRẠM NĂNG LƯỢNG (ENERGY STATION) -->
+    <div id="energyScreen" class="screen hidden">
+        <div class="glass-container">
+            <header>
+                <h1>Trạm Năng Lượng Của Em 🔋</h1>
+            </header>
+            
+            <p class="subtitle">Bất cứ lúc nào mệt mỏi, hãy vào đây sạc pin nhé!</p>
+            <p id="gardenHint" class="garden-hint">Mọc đủ 5 loại hoa để mở khóa Vườn Bí Mật 🌸</p>
+            
+            <div class="message-box">
+                <div class="photo-container hidden" id="photoContainer">
+                    <img id="energyPhoto" src="" alt="Ảnh kỷ niệm">
+                </div>
+                <p id="energyMessageText">Nạp đầy 100% tình yêu! Bấm nút bên dưới để nhận lời nhắn nha 👇</p>
+            </div>
+        </div>
+
+        <div class="energy-actions">
+            <!-- Phase 1 -->
+            <button id="btnCharge" class="btn btn-charge">
+                <span>Sạc Năng Lượng ⚡</span>
+            </button>
+            <button id="btnGoGarden" class="btn btn-garden hidden">Thăm vườn hoa 🌸</button>
+
+            <!-- Phase 2 (Sau End Screen) -->
+            <button id="btnPlantMore" class="btn btn-charge hidden">
+                <span>Trồng thêm hoa 🌱</span>
+            </button>
+            <button id="btnWater" class="btn btn-garden hidden">Tưới hoa 💦</button>
+        </div>
+    </div>
+
+    <!-- MÀN 4: VƯỜN HOA -->
+    <div id="gardenScreen" class="screen hidden">
+        <div class="garden-wrapper">
+            <h1 class="garden-title">Vườn Hoa Của Em 🌸</h1>
+            <p class="garden-subtitle">Chạm vào từng bông hoa nhé!</p>
+
+            <div id="gardenGround">
+                <div class="flower-row" id="flowerRow">
+                    <div class="flower" data-index="0">🌸</div>
+                    <div class="flower" data-index="1">🌼</div>
+                    <div class="flower" data-index="2">🌻</div>
+                    <div class="flower" data-index="3">🌹</div>
+                    <div class="flower" data-index="4">🌷</div>
+                </div>
+                <div class="grass-strip"></div>
+            </div>
+
+            <div id="flowerMessage" class="flower-message hidden">
+                <p id="flowerMessageText"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN 5: KẾT THÚC -->
+    <div id="endScreen" class="screen hidden">
+        <div class="glass-container">
+            <header>
+                <h1>Hành trình nạp đầy! ✨</h1>
+            </header>
+            <div class="message-box">
+                <p style="font-size: 1.4rem;">Năng lượng đã 100%! Chúc cô gái tuổi 22 luôn rực rỡ và mỉm cười thật nhiều nhé. Mọi mệt mỏi cứ để anh sạc cho! ❤️</p>
+            </div>
+            <button id="btnRestart" class="btn btn-pulse">Trở lại trạm 🔄</button>
+        </div>
+    </div>
+
+    <script src="script.js?v=20"></script>
+</body>
+</html>
